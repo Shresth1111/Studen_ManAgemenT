@@ -1,4 +1,4 @@
-#  Student Management System
+##  Student Management System
 
 A RESTful backend application built with **Spring Boot** for managing students and the courses they are enrolled in. It supports full CRUD operations, searching, sorting, pagination, input validation, global exception handling and HTTP Basic authentication, with data stored in a **MySQL** database.
 
