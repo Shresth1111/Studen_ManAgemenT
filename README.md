@@ -6,7 +6,7 @@ A RESTful backend application built with **Spring Boot** for managing students a
 
 ##  Project Overview
 
-The goal of this project is to build a backend service that manages student records and their enrolled courses. It exposes REST APIs that a client (Postman, a browser app, or a mobile app) can call to create, view, update, delete, search and sort students, and to attach courses to a student.
+My goal with this project is to build a backend service that manages student records and their enrolled courses. It exposes REST APIs that a client (Postman, a browser app, or a mobile app) can call to create, view, update, delete, search and sort students, and to attach courses to a student.
 
 ```
  Postman / curl
@@ -88,46 +88,55 @@ student-management/
 ##  How I built it (Inplementation Steps)
 
 ### Step 1: Project setup
-- Generated a Spring Boot project (Java 21, Maven) with the Web, Data JPA, MySQL Driver, Validation, Security and DevTools dependencies.
-- Created the main class `StudentManagementApplication` annotated with `@SpringBootApplication`.
+- I generated a Spring Boot project (Java 21, Maven) with the Web, Data JPA, MySQL Driver, Validation, Security and DevTools dependencies.
+- I created the main class `StudentManagementApplication` and annotated it with `@SpringBootApplication`.
 
 ### Step 2: First REST endpoint
-- Created `HelloController` with `@RestController` and a `GET /hello` endpoint to confirm the server runs.
-- Added a `GET /student` endpoint returning a sample `Student` object as JSON.
+- I created `HelloController` with `@RestController` and a `GET /hello` endpoint to confirm the server runs.
+- I added a `GET /student` endpoint that returns a sample `Student` object as JSON.
 
 ### Step 3: Database connection
-- Configured MySQL in `application.properties` (datasource URL, username, password).
-- Set `spring.jpa.hibernate.ddl-auto=update` so Hibernate creates and updates tables automatically.
+- I configured MySQL in `application.properties` (datasource URL, username, password).
+- I set `spring.jpa.hibernate.ddl-auto=update` so Hibernate creates and updates tables automatically.
 
 ### Step 4: Entity and repository
-- Created the `Student` entity (`@Entity`, `@Table`, `@Id`, `@GeneratedValue`).
-- Created `StudentRepository` extending `JpaRepository<Student, Integer>`.
+- I created the `Student` entity (`@Entity`, `@Table`, `@Id`, `@GeneratedValue`).
+- I created `StudentRepository`, extending `JpaRepository<Student, Integer>`.
 
 ### Step 5: CRUD operations
-- Implemented `GET /students`, `GET /students/{id}`, `POST /students`, `PUT /students/{id}` and `DELETE /students/{id}`.
-- Used `ResponseEntity` to return proper status codes such as `200 OK` and `404 Not Found`.
+- I implemented `GET /students`, `GET /students/{id}`, `POST /students`, `PUT /students/{id}` and `DELETE /students/{id}`.
+- I used `ResponseEntity` to return proper status codes such as `200 OK` and `404 Not Found`.
 
 ### Step 6: Validation and exception handling
-- Added `@NotBlank` and `@Email` constraints and `@Valid` on request bodies.
-- Created `GlobalExceptionHandler` (`@RestControllerAdvice`) to return field-wise error messages with `400 Bad Request`.
+- I added `@NotBlank` and `@Email` constraints and `@Valid` on request bodies.
+- I created `GlobalExceptionHandler` (`@RestControllerAdvice`) to return field-wise error messages with `400 Bad Request`.
 
 ### Step 7: Derived queries, sorting and pagination
-- Added `findByName`, `findByNameContaining`, `findByEmail`.
-- Added sorting with `Sort.by("name")` and pagination with `Pageable`.
+- I added `findByName`, `findByNameContaining` and `findByEmail`.
+- I added sorting with `Sort.by("name")` and pagination with `Pageable`.
 
 ### Step 8: Entity relationships
-- Created the `Course` entity and linked it to `Student` using `@OneToMany` / `@ManyToOne`.
-- Used `@JsonManagedReference` and `@JsonBackReference` to avoid infinite recursion.
-- Created `CourseRepository` and endpoints to add a course to a student and list all courses.
+- I created the `Course` entity and linked it to `Student` using `@OneToMany` / `@ManyToOne`.
+- I used `@JsonManagedReference` and `@JsonBackReference` to avoid infinite recursion.
+- I created `CourseRepository` and endpoints to add a course to a student and list all courses.
 
 ### Step 9: Security
-- Added Spring Security with HTTP Basic authentication in `SecurityConfig`.
-- Made `GET /hello` public and required authentication for every other endpoint.
+- I added Spring Security with HTTP Basic authentication in `SecurityConfig`.
+- I made `GET /hello` public and required authentication for every other endpoint.
 
 ### Step 10: Testing
-- Tested all endpoints using Postman and added a basic JUnit test class.
-
+- I tested all endpoints using Postman and added a basic JUnit test class.
 ---
+
+##  Challenges I Faced
+
+### 1. Infinite recursion when returning a student with courses
+**Problem:** After linking `Student` and `Course` with `@OneToMany` / `@ManyToOne`, `GET /students/{id}` crashed. A student contained its courses, and each course contained the student again, so JSON serialization looped forever.
+**Solution:** I used `@JsonManagedReference` on the student's course list and `@JsonBackReference` on the course's student field, so the course is serialized inside the student but not the other way round.
+
+### 2. Spring Security locked every endpoint, including `/hello`
+**Problem:** As soon as I added Spring Security, every request returned `401 Unauthorized`, even the simple hello endpoint I used to check that the server was running.
+**Solution:** I wrote a custom `SecurityFilterChain` in `SecurityConfig` that permits `GET /hello` and requires HTTP Basic authentication for everything else, and set the username and password in `application.properties`.
 
 ##  Running the Application
 
@@ -163,8 +172,6 @@ spring.jpa.show-sql=true
 spring.security.user.name=<api-username>
 spring.security.user.password=<api-password>
 ```
-
-> ⚠️ Never commit real passwords to a public repository.
 
 ### 4. Run the application
 ```bash
@@ -252,7 +259,7 @@ students                         course
 
 ##  Key Concepts
 
-| Concept | Where it is used in this project |
+| Concept | Where i used it in this project |
 |---------|----------------------------------|
 | Spring Boot & auto-configuration | `@SpringBootApplication` |
 | REST API design | `@RestController`, `@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping` |
@@ -272,6 +279,7 @@ students                         course
 
 ##  Learning Outcomes
 
+Through this project, I learned how to:
 - Build and run a Spring Boot application from scratch using Maven.
 - Design and implement RESTful APIs following proper HTTP conventions.
 - Connect Spring Boot to MySQL and map Java classes to tables using JPA and Hibernate.
@@ -291,14 +299,10 @@ students                         course
 - Move logic into a separate service layer
 - Role-based access control
 - JWT-based authentication
-- Swagger / OpenAPI documentation
 - Frontend integration
 - Docker support
 
 ---
-
 ##  Author
-
 **Shresth**
-CSE / Roll No: `<12411052>`
-GitHub: [@Shresth1111](https://github.com/Shresth1111)
+
